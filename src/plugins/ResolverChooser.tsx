@@ -13,15 +13,15 @@ export default function ResolverChooser({ route, busy, select }: {
       const result = await select(id, route.host);
       if (remember && result?.host === route.host && result.selectedId === id && !result.forced) {
         await pluginCommand("resolver.preferences.set", { host: result.host, pluginId: id });
-        setMessage("已记住这个站点的解析器");
+        setMessage("Đã lưu trình phân giải cho trang này");
       }
-    } catch (error) { setMessage(`无法保存解析器偏好：${pluginError(error)}`); }
+    } catch (error) { setMessage(`Không thể lưu tùy chọn phân giải: ${pluginError(error)}`); }
     finally { setSaving(false); }
   };
-  return <section className="hpp-resolver-choice" aria-label="解析器选择"><h3>解析器 · {route.host}</h3>
-    {route.resolvers.length ? <><label className="hpp-check"><input type="checkbox" checked={remember} disabled={busy || saving} onChange={e => setRemember(e.target.checked)}/>记住这个站点的选择</label>
-      <div className="hpp-source-tabs">{route.resolvers.map(resolver => <button key={resolver.id} disabled={busy || saving} className={resolver.id === route.selectedId ? "selected" : ""} onClick={() => void choose(resolver.id)}>使用解析器 · {resolver.name}</button>)}</div></>
-      : <p className="hpp-muted">该来源需要安装解析器。请前往插件中心导入。</p>}
+  return <section className="hpp-resolver-choice" aria-label="Chọn trình phân giải"><h3>Phân giải · {route.host}</h3>
+    {route.resolvers.length ? <><label className="hpp-check"><input type="checkbox" checked={remember} disabled={busy || saving} onChange={e => setRemember(e.target.checked)}/>Ghi nhớ cho trang này</label>
+      <div className="hpp-source-tabs">{route.resolvers.map(resolver => <button key={resolver.id} disabled={busy || saving} className={resolver.id === route.selectedId ? "selected" : ""} onClick={() => void choose(resolver.id)}>Dùng trình phân giải · {resolver.name}</button>)}</div></>
+      : <p className="hpp-muted">Nguồn này cần cài thêm trình phân giải tại Trung tâm plugin.</p>}
     {message && <p role="status">{message}</p>}
   </section>;
 }

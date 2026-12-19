@@ -16,17 +16,17 @@ export function ReorderList({ ids, label, name, render, change }: {
   return <div role="list" aria-label={label} className="hpp-reorder-list">{ids.map((id, i) => <div role="listitem" key={id} aria-label={name(id)}
     onDragOver={e => { if (dragged.current) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; } }}
     onDrop={e => { e.preventDefault(); if (dragged.current) change(movedBefore(ids, dragged.current, id)); dragged.current = null; }}>
-    <span draggable className="hpp-drag-handle" aria-label={`拖动 ${name(id)}`} title="拖动调整顺序，或使用上移/下移按钮"
+    <span draggable className="hpp-drag-handle" aria-label={`Kéo ${name(id)}`} title="Kéo để sắp xếp hoặc dùng nút Lên/Xuống"
       onDragStart={e => { dragged.current = id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); }} onDragEnd={() => { dragged.current = null; }}>⠿</span>
     <div className="hpp-reorder-label">{render ? render(id) : name(id)}</div>
-    <button aria-label={`上移 ${name(id)}`} disabled={i === 0} onClick={() => move(id, -1)}>上移</button><button aria-label={`下移 ${name(id)}`} disabled={i === ids.length - 1} onClick={() => move(id, 1)}>下移</button>
+    <button aria-label={`Chuyển lên ${name(id)}`} disabled={i === 0} onClick={() => move(id, -1)}>Lên</button><button aria-label={`Chuyển xuống ${name(id)}`} disabled={i === ids.length - 1} onClick={() => move(id, 1)}>Xuống</button>
   </div>)}</div>;
 }
 export default function HomeArrangement({ sources }: { sources: InstalledPlugin[] }) {
   const { prefs, setPrefs } = useHost();
-  return <section className="hpp-arrange"><h3>来源与分区顺序</h3><ReorderList label="首页来源顺序" ids={sources.map(p => p.meta.id)} name={id => sources.find(p => p.meta.id === id)!.meta.name}
+  return <section className="hpp-arrange"><h3>Thứ tự nguồn & mục</h3><ReorderList label="Thứ tự nguồn trang chủ" ids={sources.map(p => p.meta.id)} name={id => sources.find(p => p.meta.id === id)!.meta.name}
     render={id => <label className="hpp-check"><input type="checkbox" checked={!prefs.hiddenHomeIds.includes(id)} onChange={e => setPrefs({ hiddenHomeIds: e.target.checked ? prefs.hiddenHomeIds.filter(v => v !== id) : [...prefs.hiddenHomeIds, id] })}/>{sources.find(p => p.meta.id === id)!.meta.name}</label>}
     change={ids => setPrefs({ order: [...ids, ...prefs.order.filter(id => !ids.includes(id))], ...(prefs.homeMode === "multiple" ? { homeIds: ids.filter(id => prefs.homeIds.includes(id)) } : {}) })}/>
-    <p className="hpp-muted">拖动把手或使用按钮调整顺序。来源顺序同时用于分类；关闭首页来源不会停用插件，也不改变搜索范围。</p>
+    <p className="hpp-muted">Kéo tay nắm hoặc dùng nút để sắp xếp. Thứ tự này cũng áp dụng cho Danh mục; tắt nguồn trang chủ không tắt plugin.</p>
   </section>;
 }

@@ -83,7 +83,7 @@ export function HostProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const [prefs, setPreferences] = useState<Preferences>(readPreferences);
   const setPrefs = useCallback((p: Partial<Preferences>) => setPreferences(old => ({ ...old, ...p })), []);
-  useEffect(() => { try { localStorage.setItem("hpp.preferences", JSON.stringify(prefs)); } catch { setError("无法保存显示偏好"); } }, [prefs]);
+  useEffect(() => { try { localStorage.setItem("hpp.preferences", JSON.stringify(prefs)); } catch { setError("Không thể lưu tùy chọn hiển thị"); } }, [prefs]);
   const libraryRevision = useRef(0);
   const refreshLibrary = useCallback(async () => {
     const revision = ++libraryRevision.current;
@@ -131,7 +131,7 @@ export function HostProvider({ children }: { children: React.ReactNode }) {
       // A hung list() must not leave home on「正在加载…」forever; surface a retryable error instead.
       const list = await Promise.race([
         pluginCommand<InstalledPlugin[]>("list"),
-        new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error("读取片源列表超时，请重试。")), 20000); }),
+        new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error("Hết thời gian tải danh sách nguồn, vui lòng thử lại.")), 20000); }),
       ]);
       setPlugins(list);
       try { localStorage.setItem("hpp.plugins", JSON.stringify(list)); } catch { /* cache is best-effort */ }

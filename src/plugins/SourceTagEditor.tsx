@@ -26,10 +26,10 @@ export function SourceTagAssignmentDialog({ source, close }: {
   source: { id: string; name: string };
   close: () => void;
 }) {
-  return <TagDialog title={"设置标签 · " + source.name} close={close}>
+  return <TagDialog title={"Gắn thẻ · " + source.name} close={close}>
     <SourceTagInput sourceId={source.id} inDialog />
     <footer className="source-tag-actions">
-      <button type="button" onClick={close}>完成</button>
+      <button type="button" onClick={close}>Xong</button>
     </footer>
   </TagDialog>;
 }
@@ -42,7 +42,7 @@ export function SourceTagInput({ sourceId, inDialog = false }: { sourceId: strin
       saveSourceTags(tags);
       setError("");
     } catch {
-      setError("无法保存标签，请重试");
+      setError("Không thể lưu thẻ, vui lòng thử lại");
     }
   };
   return <>
@@ -65,7 +65,7 @@ export function SourceTagEditor({ close }: { close: () => void }) {
 
   const add = (trimmed: string) => {
     if (draft.some(tag => tag.name.trim() === trimmed)) {
-      setError("该标签名称已存在");
+      setError("Tên thẻ đã tồn tại");
       return;
     }
     setDraft([...draft, { id: crypto.randomUUID(), name: trimmed, sourceIds: [] }]);
@@ -76,33 +76,33 @@ export function SourceTagEditor({ close }: { close: () => void }) {
     const tags = draft.map(tag => ({ ...tag, name: tag.name.trim() }));
     const names = tags.map(tag => tag.name);
     if (names.some(value => !value) || new Set(names).size !== names.length) {
-      setError("请输入不同且非空的标签名称");
+      setError("Vui lòng nhập tên thẻ khác và không để trống");
       return;
     }
     try {
       saveSourceTags(tags);
       close();
     } catch {
-      setError("无法保存标签，请重试");
+      setError("Không thể lưu thẻ, vui lòng thử lại");
     }
   };
 
-  return <TagDialog title="管理标签" close={close}>
+  return <TagDialog title="Quản lý thẻ" close={close}>
       <div className="source-tag-fields">
         {draft.map(tag => <div key={tag.id} className="source-tag-field">
-          <input aria-label={(sourceTags.find(item => item.id === tag.id)?.name ?? tag.name) + " · 标签名称"}
+          <input aria-label={(sourceTags.find(item => item.id === tag.id)?.name ?? tag.name) + " · Tên thẻ"}
             value={tag.name} onChange={event => setDraft(draft.map(item => item.id === tag.id ? { ...item, name: event.target.value } : item))} />
-          <button type="button" aria-label={tag.name + " · 删除标签"} onClick={() => setDraft(draft.filter(item => item.id !== tag.id))}>删除</button>
+          <button type="button" aria-label={tag.name + " · Xóa thẻ"} onClick={() => setDraft(draft.filter(item => item.id !== tag.id))}>Xóa</button>
         </div>)}
       </div>
       <form className="source-tag-field" onSubmit={event => { event.preventDefault(); add(name.trim()); }}>
-        <input value={name} onChange={event => setName(event.target.value)} placeholder="新标签名称" aria-label="新标签名称" />
-        <button type="submit" disabled={!name.trim()}>新建标签</button>
+        <input value={name} onChange={event => setName(event.target.value)} placeholder="Tên thẻ mới" aria-label="Tên thẻ mới" />
+        <button type="submit" disabled={!name.trim()}>Tạo thẻ</button>
       </form>
     {error && <p className="hpp-error" role="alert">{error}</p>}
     <footer className="source-tag-actions">
-      <button type="button" onClick={close}>取消</button>
-      <button type="button" className="primary" onClick={save}>保存</button>
+      <button type="button" onClick={close}>Hủy</button>
+      <button type="button" className="primary" onClick={save}>Lưu</button>
     </footer>
   </TagDialog>;
 }
@@ -169,20 +169,20 @@ function SourceTagSelect({ tags, sourceId, inDialog, toggle }: {
     <div className="source-tag-input">
       {selected.map(tag => <span className="source-tag-chip" key={tag.id}>
         <span>{tag.name}</span>
-        <button type="button" aria-label={"移除标签 " + tag.name} onClick={() => {
+        <button type="button" aria-label={"Gỡ thẻ " + tag.name} onClick={() => {
           toggle(tag);
           input.current?.focus();
         }}><IClose size={13} /></button>
       </span>)}
-      <input ref={input} role="combobox" aria-label="标签" aria-autocomplete="list"
+      <input ref={input} role="combobox" aria-label="Thẻ" aria-autocomplete="list"
         aria-expanded={expanded} aria-controls={listId}
         aria-activedescendant={expanded && active >= 0 ? optionId(active) : undefined}
-        autoComplete="off" placeholder="搜索标签" value={query}
+        autoComplete="off" placeholder="Tìm thẻ" value={query}
         onFocus={() => setExpanded(true)} onClick={() => setExpanded(true)}
         onChange={event => { setQuery(event.target.value); setActive(-1); setExpanded(true); }}
         onKeyDown={handleKey} />
       <button type="button" className="source-tag-chevron" tabIndex={-1}
-        aria-label={expanded ? "收起可选标签" : "展开可选标签"}
+        aria-label={expanded ? "Ẩn danh sách thẻ" : "Hiện danh sách thẻ"}
         onMouseDown={event => event.preventDefault()} onClick={() => {
           if (expanded) closeMenu();
           else {
@@ -192,7 +192,7 @@ function SourceTagSelect({ tags, sourceId, inDialog, toggle }: {
         }}><IChevronDown size={16} /></button>
     </div>
     <div className="source-tag-options" hidden={!expanded}>
-      <div id={listId} role="listbox" aria-label="可选标签" aria-multiselectable="true">
+      <div id={listId} role="listbox" aria-label="Thẻ có sẵn" aria-multiselectable="true">
         {available.map((tag, index) => {
           const checked = tag.sourceIds.includes(sourceId);
           return <div id={optionId(index)} key={tag.id} role="option" aria-selected={checked}
@@ -202,7 +202,7 @@ function SourceTagSelect({ tags, sourceId, inDialog, toggle }: {
         })}
 
       </div>
-      {!optionCount && <p role="status">{tags.length ? "没有匹配的标签" : "请先在插件中心的「管理标签」中新建标签"}</p>}
+      {!optionCount && <p role="status">{tags.length ? "Không có thẻ phù hợp" : "Hãy tạo thẻ trong mục «Quản lý thẻ» của Trung tâm plugin"}</p>}
     </div>
   </div>;
 }

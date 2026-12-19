@@ -43,13 +43,13 @@ function useApplication() {
     void setSystemBarColor(getComputedStyle(document.documentElement).getPropertyValue("--p-canvas").trim()).catch(() => {});
   }, [theme]);
   useEffect(() => {
-    try { localStorage.setItem("hpp.theme", JSON.stringify(themePref)); localStorage.setItem("hpp.startMuted", JSON.stringify(muteOnStartup)); localStorage.setItem("hpp.volume", JSON.stringify(volume)); } catch { setError("无法保存应用偏好"); }
+    try { localStorage.setItem("hpp.theme", JSON.stringify(themePref)); localStorage.setItem("hpp.startMuted", JSON.stringify(muteOnStartup)); localStorage.setItem("hpp.volume", JSON.stringify(volume)); } catch { setError("Không thể lưu tùy chọn ứng dụng"); }
   }, [themePref, muteOnStartup, volume]);
   useEffect(() => {
     try { localStorage.setItem("hpp.startPage", JSON.stringify(startPage)); localStorage.setItem("hpp.cardColumns", JSON.stringify(cardColumns)); localStorage.setItem("hpp.tabIcons", JSON.stringify(tabIcons)); }
-    catch { setError("无法保存应用偏好"); }
+    catch { setError("Không thể lưu tùy chọn ứng dụng"); }
   }, [startPage, cardColumns, tabIcons]);
-  useEffect(() => { void invoke<{strict_security:boolean}>("app_boot").then(v => { setStrict(v.strict_security); setSecurityReady(true); }).catch(() => setError("无法读取网络设置")); }, []);
+  useEffect(() => { void invoke<{strict_security:boolean}>("app_boot").then(v => { setStrict(v.strict_security); setSecurityReady(true); }).catch(() => setError("Không thể đọc cài đặt mạng")); }, []);
   const setStrictSecurity = useCallback(async (strict: boolean) => { setPending(true); try { setStrict(await invoke<boolean>("security_set", { strict })); } finally { setPending(false); } }, []);
   const setTab = useCallback((tab: Tab) => { setTabRaw(tab); setStack([]); }, []);
   const push = useCallback((p: PageInput) => setStack(old => [...old, { ...p, key: crypto.randomUUID() }]), []);

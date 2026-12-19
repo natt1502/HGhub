@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "HGhub",
+  "productName": "JGhubX",
   "version": "0.0.11",
-  "identifier": "com.hghub.player",
+  "identifier": "com.jghub.x",
   "build": {
     "beforeDevCommand": "node scripts/sync-android-network.mjs && pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "HGhub",
+        "title": "JGhub X",
         "width": 1200,
         "height": 780,
         "minWidth": 900,

@@ -146,7 +146,7 @@ pub fn set_orientation(app: tauri::AppHandle, landscape: bool) -> Result<(), Str
 #[tauri::command]
 pub fn set_orientation(landscape: bool) -> Result<(), String> {
     let _ = landscape;
-    Err("当前平台不支持原生屏幕方向切换".into())
+    Err("Nền tảng này chưa hỗ trợ xoay màn hình gốc".into())
 }
 
 #[cfg(target_os = "android")]

@@ -4,7 +4,7 @@ import type { MediaItem } from "./protocol";
 import { workStatus, type WatchStatus } from "./watchStatus";
 import "./watch-status.css";
 
-export const watchLabel = { watched: "看过", completed: "已看完" };
+export const watchLabel = { watched: "Đã xem", completed: "Hoàn thành" };
 
 export function WatchBadge({ status, placement = "poster" }: { status?: WatchStatus; placement?: "poster" | "episode" | "inline" }) {
   return status && <b className={`hg-watch-badge hg-watch-badge--${placement}`} data-watch-status={status}>{watchLabel[status]}</b>;

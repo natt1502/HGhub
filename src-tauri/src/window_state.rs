@@ -39,7 +39,7 @@ pub fn restore(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             || saved.width <= 0.0
             || saved.height <= 0.0
         {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "窗口尺寸无效").into());
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "Kích thước cửa sổ không hợp lệ").into());
         }
         Ok(Some(saved))
     })();
@@ -61,7 +61,7 @@ pub fn restore(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             geometry = saved;
         }
         Ok(None) => {}
-        Err(error) => eprintln!("无法恢复窗口尺寸：{error}"),
+        Err(error) => eprintln!("Không thể khôi phục kích thước cửa sổ: {error}"),
     }
     app.manage(WindowState {
         path,
@@ -101,7 +101,7 @@ pub fn on_event(window: &Window, event: &WindowEvent) {
             Ok(())
         })();
         if let Err(error) = result {
-            eprintln!("无法读取窗口尺寸：{error}");
+            eprintln!("Không thể đọc kích thước cửa sổ: {error}");
         }
     }
     if matches!(event, WindowEvent::CloseRequested { .. }) {
@@ -124,6 +124,6 @@ pub fn save(app: &tauri::AppHandle) {
         Ok(())
     })();
     if let Err(error) = result {
-        eprintln!("无法保存窗口尺寸：{error}");
+        eprintln!("Không thể lưu kích thước cửa sổ: {error}");
     }
 }

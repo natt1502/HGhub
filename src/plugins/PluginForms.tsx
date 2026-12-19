@@ -48,7 +48,7 @@ export default function PluginForms({ plugin }: { plugin: InstalledPlugin }) {
     if (f.id !== plugin.meta.id) return;
     authEpoch.current++;
     setProfile(null);
-    if (!f.silent) setAccountError(f.code === "AUTH_EXPIRED" ? "登录已失效，请重新登录" : "请先登录后重试该操作");
+    if (!f.silent) setAccountError(f.code === "AUTH_EXPIRED" ? "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại" : "Vui lòng đăng nhập trước khi thử lại");
   }), [plugin.meta.id]);
   useEffect(() => {
     const n = ++generation.current;
@@ -78,7 +78,7 @@ export default function PluginForms({ plugin }: { plugin: InstalledPlugin }) {
         setValues(initialValues(result.form, submitted));
       } else {
         if ("user" in result) { setProfile(result.user); setAccountError(""); }
-        closeForm(); setNotice("message" in result ? result.message || "已完成" : chosen.kind === "auth" ? "登录成功" : "已完成");
+        closeForm(); setNotice("message" in result ? result.message || "Hoàn tất" : chosen.kind === "auth" ? "Đăng nhập thành công" : "Hoàn tất");
       }
     } catch (e) {
       if (n !== generation.current || (e as PluginFailure)?.code === "CANCELLED") return;
@@ -93,7 +93,7 @@ export default function PluginForms({ plugin }: { plugin: InstalledPlugin }) {
     const n = generation.current; setBusy(true); setAccountError(""); setNotice(""); closeForm();
     try {
       await request("call", { id: plugin.meta.id, method: "auth.logout", args: {} });
-      if (n === generation.current) { setProfile(null); setNotice("已退出登录"); }
+      if (n === generation.current) { setProfile(null); setNotice("Đã đăng xuất"); }
     } catch (e) {
       if (n !== generation.current) return;
       // Cleanup belongs to the plugin even when its upstream logout fails. Query its
@@ -108,15 +108,15 @@ export default function PluginForms({ plugin }: { plugin: InstalledPlugin }) {
   if (!ready || (!hasAuth && !hasUi)) return null;
   const missingRequired = target?.form?.fields.some(f => f.required && !values[f.key]);
   let imageIndex = profile?.avatar ? 1 : 0;
-  return <section className="hpp-forms" aria-label="插件账号与操作">
-    {hasAuth && <div className="hpp-account"><h3>插件账号</h3>
+  return <section className="hpp-forms" aria-label="Tài khoản & thao tác plugin">
+    {hasAuth && <div className="hpp-account"><h3>Tài khoản plugin</h3>
       {accountError && <p role="alert" className="hpp-error">{accountError}</p>}
-      {profile ? <div className="hpp-profile">{images[0] && profile.avatar && <img src={images[0]} alt="账号头像" />}<div><strong>{profile.name}</strong>{profile.description && <p>{profile.description}</p>}{profile.stats && <p>{Object.entries(profile.stats).map(([label, count]) => `${label} ${count}`).join(" · ")}</p>}</div><button disabled={busy || loading} onClick={() => void logout()}>退出登录</button></div> : <div className="hpp-form-actions">{methods.methods.map(m => <button disabled={busy || loading} key={m.id} onClick={() => choose({ ...m, kind: "auth" })}>{m.label}</button>)}{!loading && !methods.methods.length && <p className="hpp-muted">暂无可用登录方式</p>}</div>}
-      {methods.registerUrl && <button className="hpp-register" onClick={() => void openPluginLink(methods.registerUrl!).catch(e => setAccountError(pluginError(e)))}>注册账号</button>}
+      {profile ? <div className="hpp-profile">{images[0] && profile.avatar && <img src={images[0]} alt="Ảnh đại diện" />}<div><strong>{profile.name}</strong>{profile.description && <p>{profile.description}</p>}{profile.stats && <p>{Object.entries(profile.stats).map(([label, count]) => `${label} ${count}`).join(" · ")}</p>}</div><button disabled={busy || loading} onClick={() => void logout()}>Đăng xuất</button></div> : <div className="hpp-form-actions">{methods.methods.map(m => <button disabled={busy || loading} key={m.id} onClick={() => choose({ ...m, kind: "auth" })}>{m.label}</button>)}{!loading && !methods.methods.length && <p className="hpp-muted">Chưa có phương thức đăng nhập khả dụng</p>}</div>}
+      {methods.registerUrl && <button className="hpp-register" onClick={() => void openPluginLink(methods.registerUrl!).catch(e => setAccountError(pluginError(e)))}>Đăng ký tài khoản</button>}
     </div>}
-    {hasUi && <div className="hpp-actions"><h3>插件操作</h3>{actionsError && <p role="alert" className="hpp-error">{actionsError}</p>}<div className="hpp-action-list">{actions.map(a => <button key={a.id} aria-label={a.label} disabled={busy || loading} onClick={() => choose({ ...a, kind: "ui" })}><span>{a.label}{a.description && <small>{a.description}</small>}</span><span aria-hidden="true">›</span></button>)}</div></div>}
-    {loading && <p role="status" className="hpp-muted">正在读取账号与操作…</p>}
-    {(accountError || actionsError) && <button disabled={loading || busy} onClick={() => setRefresh(n => n + 1)}>重新读取账号与操作</button>}
+    {hasUi && <div className="hpp-actions"><h3>Thao tác plugin</h3>{actionsError && <p role="alert" className="hpp-error">{actionsError}</p>}<div className="hpp-action-list">{actions.map(a => <button key={a.id} aria-label={a.label} disabled={busy || loading} onClick={() => choose({ ...a, kind: "ui" })}><span>{a.label}{a.description && <small>{a.description}</small>}</span><span aria-hidden="true">›</span></button>)}</div></div>}
+    {loading && <p role="status" className="hpp-muted">Đang tải tài khoản & thao tác…</p>}
+    {(accountError || actionsError) && <button disabled={loading || busy} onClick={() => setRefresh(n => n + 1)}>Tải lại tài khoản & thao tác</button>}
     {target && <form className="hpp-form" aria-label={target.form?.title || target.label} onSubmit={e => { e.preventDefault(); if (!busy && !missingRequired) void submit(target, values); }}>
       <h3>{target.form?.title || target.label}</h3>{target.form?.description && <p className="hpp-muted">{target.form.description}</p>}
       {target.form?.fields.map((field, i) => {
@@ -124,12 +124,12 @@ export default function PluginForms({ plugin }: { plugin: InstalledPlugin }) {
         const image = field.image ? images[imageIndex++] : undefined;
         if (field.type === "hidden") return <input key={field.key} type="hidden" value={value} readOnly />;
         return <div className="hpp-form-field" key={field.key}><label htmlFor={id}>{field.label || field.key}{field.required && <span aria-hidden="true"> *</span>}</label>
-          {image && <img className="hpp-captcha" src={image} alt={field.label ? `${field.label}题面` : "验证码题面"} />}
-          {field.type === "select" ? <select id={id} aria-label={field.label || field.key} disabled={busy} required={field.required} value={value} onChange={e => setValues(old => ({ ...old, [field.key]: e.target.value }))}><option value="">请选择</option>{field.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select> : <input id={id} aria-label={field.label || field.key} disabled={busy} required={field.required} value={value} placeholder={field.placeholder} type={field.type === "password" || field.type === "email" || field.type === "number" ? field.type : "text"} step={field.type === "number" ? "any" : undefined} inputMode={field.type === "otp" ? "numeric" : undefined} autoComplete={field.type === "password" ? "current-password" : field.type === "otp" ? "one-time-code" : "off"} onChange={e => setValues(old => ({ ...old, [field.key]: e.target.value }))} />}
+          {image && <img className="hpp-captcha" src={image} alt={field.label ? `${field.label} (mã xác nhận)` : "Mã xác nhận"} />}
+          {field.type === "select" ? <select id={id} aria-label={field.label || field.key} disabled={busy} required={field.required} value={value} onChange={e => setValues(old => ({ ...old, [field.key]: e.target.value }))}><option value="">Chọn…</option>{field.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select> : <input id={id} aria-label={field.label || field.key} disabled={busy} required={field.required} value={value} placeholder={field.placeholder} type={field.type === "password" || field.type === "email" || field.type === "number" ? field.type : "text"} step={field.type === "number" ? "any" : undefined} inputMode={field.type === "otp" ? "numeric" : undefined} autoComplete={field.type === "password" ? "current-password" : field.type === "otp" ? "one-time-code" : "off"} onChange={e => setValues(old => ({ ...old, [field.key]: e.target.value }))} />}
         </div>;
       })}
       {error && <p role="alert" className="hpp-error">{error}</p>}
-      <div className="hpp-form-actions">{target.form && <button className="primary" type="submit" disabled={busy || missingRequired}>{busy ? "正在提交…" : target.form.submitLabel || "提交"}</button>}<button type="button" disabled={busy} onClick={closeForm}>取消</button></div>
+      <div className="hpp-form-actions">{target.form && <button className="primary" type="submit" disabled={busy || missingRequired}>{busy ? "Đang gửi…" : target.form.submitLabel || "Gửi"}</button>}<button type="button" disabled={busy} onClick={closeForm}>Hủy</button></div>
     </form>}
     {notice && <p role="status" className="hpp-form-notice">{notice}</p>}
   </section>;

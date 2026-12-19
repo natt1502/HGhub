@@ -29,11 +29,11 @@ fn error(error: PluginInvokeError) -> PluginError {
                 reply
                     .message
                     .clone()
-                    .unwrap_or_else(|| "无法读取授权目录".into()),
+                    .unwrap_or_else(|| "Không thể đọc thư mục đã cấp quyền".into()),
             );
         }
     }
-    PluginError::internal(format!("读取插件目录失败：{error}"))
+    PluginError::internal(format!("Đọc thư mục plugin thất bại: {error}"))
 }
 impl AndroidDocuments {
     pub async fn pick(&self) -> Result<Vec<DocumentChoice>> {

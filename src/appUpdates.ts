@@ -1,5 +1,5 @@
-const RELEASE_API = "https://api.github.com/repos/Minireel/HGhub/releases/latest";
-const RELEASE_PREFIX = "https://github.com/Minireel/HGhub/releases/tag/";
+const RELEASE_API = "https://api.github.com/repos/natt1502/HGhub/releases/latest";
+const RELEASE_PREFIX = "https://github.com/natt1502/HGhub/releases/tag/";
 
 export type AppRelease = { tag: string; url: string; available: boolean };
 
@@ -17,7 +17,7 @@ function compareNumeric(left: string, right: string): number {
 function versionParts(value: string) {
   const match = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*))?(?:\+[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?$/.exec(value);
   const prerelease = match?.[4]?.split(".") ?? [];
-  if (!match || prerelease.some(part => /^0\d+$/.test(part))) throw new Error("无法识别版本号，请稍后重试");
+  if (!match || prerelease.some(part => /^0\d+$/.test(part))) throw new Error("Không nhận diện được phiên bản, vui lòng thử lại sau");
   return { core: match.slice(1, 4), prerelease };
 }
 
@@ -51,7 +51,7 @@ export async function checkAppUpdate(currentVersion: string, signal: AbortSignal
     });
   } catch (error) {
     if (signal.aborted) throw error;
-    throw new Error("无法连接 GitHub，请检查网络后重试");
+    throw new Error("Không thể kết nối GitHub, vui lòng kiểm tra mạng và thử lại");
   }
   if (response.status === 404) return null;
   const exhausted = response.headers.get("x-ratelimit-remaining") === "0";
@@ -61,20 +61,20 @@ export async function checkAppUpdate(currentVersion: string, signal: AbortSignal
     const resetAt = exhausted ? headerSeconds(response.headers.get("x-ratelimit-reset")) : 0;
     const wait = Math.max(retryAfter, resetAt - Math.floor(Date.now() / 1000));
     throw new Error(wait > 0
-      ? `GitHub 请求次数已达上限，请约 ${wait} 秒后再试`
-      : "GitHub 请求次数已达上限，请稍后重试");
+      ? `Đã đạt giới hạn yêu cầu GitHub, vui lòng thử lại sau khoảng ${wait} giây`
+      : "Đã đạt giới hạn yêu cầu GitHub, vui lòng thử lại sau");
   }
-  if (!response.ok) throw new Error(`检查更新失败（HTTP ${response.status}），请稍后重试`);
+  if (!response.ok) throw new Error(`Kiểm tra cập nhật thất bại (HTTP ${response.status}), vui lòng thử lại sau`);
   let data;
   try { data = await response.json(); }
-  catch { throw new Error("GitHub 返回的发布信息无效，请稍后重试"); }
+  catch { throw new Error("Thông tin phát hành từ GitHub không hợp lệ, vui lòng thử lại sau"); }
   if (!data || typeof data.tag_name !== "string" || typeof data.html_url !== "string" || data.draft !== false || data.prerelease !== false) {
-    throw new Error("GitHub 返回的发布信息无效，请稍后重试");
+    throw new Error("Thông tin phát hành từ GitHub không hợp lệ, vui lòng thử lại sau");
   }
   const available = compareVersions(data.tag_name, currentVersion) > 0;
   // Only offer the release page belonging to this repository and this exact tag.
   if (data.html_url !== RELEASE_PREFIX + data.tag_name && data.html_url !== RELEASE_PREFIX + encodeURIComponent(data.tag_name)) {
-    throw new Error("GitHub 返回的发布链接无效，请稍后重试");
+    throw new Error("Liên kết phát hành từ GitHub không hợp lệ, vui lòng thử lại sau");
   }
   return { tag: data.tag_name, url: data.html_url, available };
 }

@@ -9,7 +9,7 @@ export async function setMobileOrientation(landscape: boolean): Promise<void> {
   }
   const orientation = screen.orientation as ScreenOrientation & { lock?: (value: string) => Promise<void> };
   if (landscape) {
-    if (!orientation?.lock) throw new Error("当前环境不支持切换屏幕方向");
+    if (!orientation?.lock) throw new Error("Thiết bị hiện tại không hỗ trợ xoay màn hình");
     await orientation.lock("landscape");
   } else {
     orientation?.unlock?.();

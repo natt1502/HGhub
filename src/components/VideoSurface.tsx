@@ -144,7 +144,7 @@ export default forwardRef<VideoHandle, Props>(function VideoSurface(props, forwa
       onProgress={e=>buffered(e.currentTarget)}
       onPlay={()=>{if(!ref.current?.paused){wantsPlay.current=true;props.onWaiting();}}}
       onWaiting={()=>{if(!ref.current?.paused)props.onWaiting();}} onSeeking={()=>{if(!ref.current?.paused)props.onWaiting();}} onSeeked={()=>{const v=ref.current;if(v&&!v.paused&&v.readyState>=3)props.onPlaying();}}>
-      {props.media.playback.subtitles?.filter(t=>t.format==="vtt").map((t,i)=><track key={t.url} kind="subtitles" src={t.url} label={t.label||t.language||`字幕 ${i+1}`} srcLang={t.language} default={t.default}/>)}
+      {props.media.playback.subtitles?.filter(t=>t.format==="vtt").map((t,i)=><track key={t.url} kind="subtitles" src={t.url} label={t.label||t.language||`Phụ đề ${i+1}`} srcLang={t.language} default={t.default}/>)}
     </video>
   </div>;
 });

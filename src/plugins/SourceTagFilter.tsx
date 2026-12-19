@@ -9,7 +9,7 @@ export default function SourceTagFilter({ tags, value, label, onChange }: {
   return <label className="source-tag-filter">
     <span>{label}</span>
     <select aria-label={label} value={value} onChange={event => onChange(event.target.value)}>
-      <option value="">全部标签</option>
+      <option value="">Tất cả thẻ</option>
       {tags.map(tag => <option key={tag.id} value={tag.id}>{tag.name}</option>)}
     </select>
   </label>;

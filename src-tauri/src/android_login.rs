@@ -16,13 +16,13 @@ fn bridge_error(e: PluginInvokeError) -> PluginError {
         match reply.code.as_deref() {
             Some("CANCELLED") => return PluginError::cancelled(),
             Some("RATE_LIMITED") => {
-                return PluginError::new("RATE_LIMITED", "请先关闭当前网页登录窗口")
+                return PluginError::new("RATE_LIMITED", "Vui lòng đóng cửa sổ đăng nhập hiện tại trước")
             }
-            Some("NETWORK") => return PluginError::new("NETWORK", "登录页面加载失败"),
+            Some("NETWORK") => return PluginError::new("NETWORK", "Tải trang đăng nhập thất bại"),
             _ => (),
         }
     }
-    PluginError::internal(format!("安卓网页登录出错：{e}"))
+    PluginError::internal(format!("Lỗi đăng nhập web Android: {e}"))
 }
 impl AndroidLogin {
     pub async fn supported(&self) -> Result<bool> {
@@ -52,7 +52,7 @@ impl WebLoginProvider for AndroidLogin {
                     _ = finished.cancelled() => (),
                     _ = cancel.cancelled() => {
                         if let Err(error) = close.run_mobile_plugin_async::<()>("cancelLogin", json!({"session":id})).await {
-                            eprintln!("关闭网页登录窗口失败：{error}");
+                            eprintln!("Đóng cửa sổ đăng nhập thất bại: {error}");
                         }
                     }
                 }

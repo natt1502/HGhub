@@ -5,6 +5,7 @@ VERSION="${1:?Usage: build-ios-unsigned.sh VERSION}"
 ROOT="$(pwd)"
 LOG="$ROOT/ios-build-session.log"
 ADDR_FILE="$(node -p "require('os').tmpdir() + '/' + require('./src-tauri/tauri.conf.json').identifier + '-server-addr'")"
+PRODUCT_NAME="$(node -p "require('./src-tauri/tauri.conf.json').productName")"
 mkdir -p artifacts
 rm -f "$ADDR_FILE"
 
@@ -32,14 +33,22 @@ if [[ ! -s "$ADDR_FILE" ]]; then
   exit 1
 fi
 
+PROJECT="src-tauri/gen/apple/huangguo-client.xcodeproj"
+SCHEME="huangguo-client_iOS"
+if [[ ! -d "$PROJECT" ]]; then
+  PROJECT="$(find src-tauri/gen/apple -maxdepth 1 -name '*.xcodeproj' | head -n 1)"
+  PROJ_BASE="$(basename "$PROJECT" .xcodeproj)"
+  SCHEME="${PROJ_BASE}_iOS"
+fi
+
 # Tauri generates lowercase debug/release configurations. Using Release
 # silently selected debug in the original workflow.
 XCODE_TOOLCHAIN="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain"
 test -d "$XCODE_TOOLCHAIN/usr/lib/swift/iphoneos"
 xcodebuild build \
   -toolchain com.apple.dt.toolchain.XcodeDefault \
-  -project src-tauri/gen/apple/huangguo-client.xcodeproj \
-  -scheme huangguo-client_iOS \
+  -project "$PROJECT" \
+  -scheme "$SCHEME" \
   -configuration release \
   -sdk iphoneos \
   -destination 'generic/platform=iOS' \
@@ -47,7 +56,12 @@ xcodebuild build \
   TOOLCHAIN_DIR="$XCODE_TOOLCHAIN" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
 
-APP="$ROOT/build_output/Build/Products/release-iphoneos/HGhub.app"
+APP="$ROOT/build_output/Build/Products/release-iphoneos/${PRODUCT_NAME}.app"
+if [[ ! -d "$APP" ]]; then
+  APP="$(find "$ROOT/build_output/Build/Products/release-iphoneos" -maxdepth 1 -name '*.app' | head -n 1)"
+fi
+test -d "$APP"
+APP_NAME="$(basename "$APP")"
 EXECUTABLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
 test -s "$APP/$EXECUTABLE"
 file "$APP/$EXECUTABLE" | grep 'Mach-O.*arm64'
@@ -61,7 +75,8 @@ fi
 PACKAGE_DIR=$(mktemp -d)
 mkdir -p "$PACKAGE_DIR/Payload"
 cp -R "$APP" "$PACKAGE_DIR/Payload/"
-IPA="$ROOT/artifacts/HGhub_${VERSION}_ios.ipa"
+IPA="$ROOT/artifacts/${PRODUCT_NAME}_${VERSION}_vi_ios.ipa"
 (cd "$PACKAGE_DIR" && ditto -c -k --sequesterRsrc --keepParent Payload "$IPA")
 unzip -tq "$IPA"
-unzip -Z1 "$IPA" | grep -Fx 'Payload/HGhub.app/Info.plist' >/dev/null
+unzip -Z1 "$IPA" | grep -Fx "Payload/${APP_NAME}/Info.plist" >/dev/null
+ls -lh "$IPA"

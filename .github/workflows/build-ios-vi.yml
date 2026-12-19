@@ -1,0 +1,128 @@
+name: Build iOS IPA (JGhub X Vietsub)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "App version (leave empty to use package.json)"
+        required: false
+        type: string
+        default: ""
+      publish_release:
+        description: "Publish GitHub Release with the built IPA"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ios-vi-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+
+jobs:
+  ios:
+    name: iOS Build (JGhub X unsigned IPA)
+    runs-on: macos-latest
+    env:
+      APPLE_DEVELOPMENT_TEAM: "ABCDE12345"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve and align version
+        id: ver
+        shell: bash
+        env:
+          INPUT_VER: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VER" ]; then
+            V="${INPUT_VER#v}"
+            node -e "const fs=require('fs');for(const p of ['src-tauri/tauri.conf.json','package.json']){const j=JSON.parse(fs.readFileSync(p));j.version=process.argv[1];fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')}" "$V"
+          else
+            V="$(node -p "require('./package.json').version")"
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Building JGhub X v${V}"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: ios-vi-build
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Init iOS Xcode project & patch Info.plist
+        env:
+          APPLE_DEVELOPMENT_TEAM: "ABCDE12345"
+        run: |
+          pnpm tauri ios init --ci
+          for plist in $(find src-tauri/gen/apple -name "Info.plist" 2>/dev/null); do
+            echo "Patching $plist"
+            /usr/libexec/PlistBuddy -c "Delete :CFBundleDisplayName" "$plist" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string JGhub X" "$plist"
+
+            /usr/libexec/PlistBuddy -c "Delete :CFBundleDevelopmentRegion" "$plist" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string vi" "$plist"
+
+            /usr/libexec/PlistBuddy -c "Delete :CFBundleLocalizations" "$plist" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" "$plist"
+            /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations:0 string vi" "$plist"
+            /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations:1 string en" "$plist"
+
+            for key in "UISupportedInterfaceOrientations" "UISupportedInterfaceOrientations~iphone" "UISupportedInterfaceOrientations~ipad"; do
+              /usr/libexec/PlistBuddy -c "Delete :${key}" "$plist" 2>/dev/null || true
+              /usr/libexec/PlistBuddy -c "Add :${key} array" "$plist"
+              /usr/libexec/PlistBuddy -c "Add :${key}:0 string UIInterfaceOrientationPortrait" "$plist"
+              /usr/libexec/PlistBuddy -c "Add :${key}:1 string UIInterfaceOrientationLandscapeLeft" "$plist"
+              /usr/libexec/PlistBuddy -c "Add :${key}:2 string UIInterfaceOrientationLandscapeRight" "$plist"
+            done
+
+            /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" "$plist" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$plist"
+            /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$plist"
+          done
+
+      - name: Build iOS app and package unsigned IPA
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.ver.outputs.version }}
+        run: bash scripts/build-ios-unsigned.sh "$APP_VERSION"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jghub-x-ios-ipa
+          path: artifacts/*.ipa
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release == true }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}-vi
+          name: JGhub X v${{ steps.ver.outputs.version }} (Vietsub)
+          body: |
+            ## JGhub X v${{ steps.ver.outputs.version }} (Bản Việt hóa)
+            - Tên ứng dụng: **JGhub X** (`com.jghub.x`) — có thể cài song song với bản gốc HGhub (`com.hghub.player`).
+            - Ngôn ngữ: Tiếng Việt.
+            - Gói `.ipa` chưa ký (unsigned), cài qua TrollStore, AltStore, SideStore, Sideloadly hoặc ESign.
+          files: artifacts/*.ipa
+          fail_on_unmatched_files: true

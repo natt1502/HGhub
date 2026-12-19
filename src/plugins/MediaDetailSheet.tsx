@@ -22,19 +22,19 @@ export default function MediaDetailSheet({ item, poster, source, favorite, onFav
     onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
     <div className="hg-detail-frame">
       <div className="hg-sheet-handle"/>
-      <header className="hg-detail-heading"><h2 id="hg-detail-title">作品详情</h2><div>
-        <button aria-label={favorite ? "取消本地收藏" : "本地收藏"} aria-pressed={favorite} onClick={onFavorite} disabled={!item}>{favorite ? <IStarF size={23}/> : <IStar size={23}/>}</button>
-        <button aria-label="关闭详情" onClick={onClose} autoFocus><IClose size={22}/></button>
+      <header className="hg-detail-heading"><h2 id="hg-detail-title">Chi tiết tác phẩm</h2><div>
+        <button aria-label={favorite ? "Bỏ yêu thích" : "Yêu thích"} aria-pressed={favorite} onClick={onFavorite} disabled={!item}>{favorite ? <IStarF size={23}/> : <IStar size={23}/>}</button>
+        <button aria-label="Đóng chi tiết" onClick={onClose} autoFocus><IClose size={22}/></button>
       </div></header>
       <div className="hg-detail-scroll">
         <div className="hg-detail-hero"><div className="hg-detail-cover">{poster ? <img src={poster} alt=""/> : <Logo size={36}/>}</div>
-          <div><h1>{item?.title || "正在读取作品…"}</h1><p>{[item?.year, item?.episodeCount ? `共 ${item.episodeCount} 集` : item?.badge, source].filter(Boolean).join(" · ")}</p>
-            {item?.score !== undefined && <strong className="hg-detail-score">★ {item.score.toFixed(1)} <small>分</small></strong>}
+          <div><h1>{item?.title || "Đang tải tác phẩm…"}</h1><p>{[item?.year, item?.episodeCount ? `Tổng ${item.episodeCount} tập` : item?.badge, source].filter(Boolean).join(" · ")}</p>
+            {item?.score !== undefined && <strong className="hg-detail-score">★ {item.score.toFixed(1)} <small>điểm</small></strong>}
             <div className="hg-detail-tags">{item?.tags?.map(tag => <span key={tag}>{tag}</span>)}</div>
           </div>
         </div>
-        <div className="hg-synopsis"><p className={expanded ? "" : "is-clamped"}>{item?.description || "暂无简介"}</p>{!!item?.description && item.description.length > 80 && <button aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? "收起" : "展开简介"}</button>}</div>
-        {error && <div role="alert" className="hg-detail-error"><p>{error}</p><button onClick={onRetry}>重新加载</button></div>}
+        <div className="hg-synopsis"><p className={expanded ? "" : "is-clamped"}>{item?.description || "Chưa có mô tả"}</p>{!!item?.description && item.description.length > 80 && <button aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? "Thu gọn" : "Xem thêm"}</button>}</div>
+        {error && <div role="alert" className="hg-detail-error"><p>{error}</p><button onClick={onRetry}>Tải lại</button></div>}
         {children}
       </div>
       <footer><button className="hg-watch-action" onClick={onPlay} disabled={busy}><IPlayF size={19}/>{playLabel}</button></footer>

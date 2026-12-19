@@ -19,7 +19,7 @@ impl hghub_hpp::manager::DocumentReader for PickedDocuments {
         use std::io::Read;
         let file: tauri_plugin_fs::FilePath = location
             .parse()
-            .map_err(|_| hghub_hpp::PluginError::invalid("文件选择器返回了无效地址"))?;
+            .map_err(|_| hghub_hpp::PluginError::invalid("Trình chọn tệp trả về đường dẫn không hợp lệ"))?;
         let mut bytes = Vec::new();
         let mut options = tauri_plugin_fs::OpenOptions::new();
         options.read(true);
@@ -48,7 +48,7 @@ pub async fn pick_plugin_directory(app: tauri::AppHandle) -> Result<Value> {
         let _ = app;
         Err(hghub_hpp::PluginError::new(
             "UNSUPPORTED",
-            "此平台请直接选择本地列表文件",
+            "Trên nền tảng này vui lòng chọn trực tiếp tệp danh sách cục bộ",
         ))
     }
 }
@@ -58,7 +58,7 @@ pub async fn pick_plugin_files(app: tauri::AppHandle) -> Result<Vec<String>> {
     tauri::async_runtime::spawn_blocking(move || {
         app.dialog()
             .file()
-            .add_filter("HPP 插件或列表", &["js", "mjs", "json"])
+            .add_filter("Plugin hoặc danh sách HPP", &["js", "mjs", "json"])
             .blocking_pick_files()
             .unwrap_or_default()
             .into_iter()
@@ -66,7 +66,7 @@ pub async fn pick_plugin_files(app: tauri::AppHandle) -> Result<Vec<String>> {
             .collect()
     })
     .await
-    .map_err(|_| hghub_hpp::PluginError::internal("无法打开文件选择器"))?
+    .map_err(|_| hghub_hpp::PluginError::internal("Không thể mở trình chọn tệp"))?
 }
 
 pub struct PluginHost {

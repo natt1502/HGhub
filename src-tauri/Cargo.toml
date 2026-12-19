@@ -1,7 +1,7 @@
 [package]
 name = "huangguo-client"
 version = "0.0.11"
-description = "HGhub · 插件视频播放器"
+description = "JGhub X · Trình phát video mở rộng"
 authors = ["HGhub"]
 license = "PolyForm-Noncommercial-1.0.0"
 edition = "2021"
